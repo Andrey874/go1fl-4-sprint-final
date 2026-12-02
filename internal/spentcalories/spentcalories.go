@@ -29,10 +29,14 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 		stepsCount, err := strconv.Atoi(stringsSlice[0])
 		if err != nil {
 			return 0, "", 0, errorConvToInt
+		} else if stepsCount <= 0 {
+			return 0, "", 0, fmt.Errorf("Не валдиные данные")
 		}
 		walkTime, err := time.ParseDuration(stringsSlice[2])
 		if err != nil {
 			return 0, "", 0, errorConvtoTime
+		} else if walkTime <= 0 {
+			return 0, "", 0, fmt.Errorf("Не валдиные данные")
 		}
 		return stepsCount, stringsSlice[1], walkTime, nil
 	}
@@ -65,7 +69,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		result_string := fmt.Sprintf("Тип тренировки: %s.\nДлительность: %.1f ч.\nДисстанция:  %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f", kindTraining, walkTime.Hours(), distance, speed, spentCalories)
+		result_string := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", kindTraining, walkTime.Hours(), distance, speed, spentCalories)
 		return result_string, nil
 	case "Бег":
 		distance := distance(stepsCount, height)
@@ -74,15 +78,15 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		result_string := fmt.Sprintf("Тип тренировки: %s.\nДлительность: %.1f ч.\nДисстанция:  %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f", kindTraining, walkTime.Hours(), distance, speed, spentCalories)
+		result_string := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", kindTraining, walkTime.Hours(), distance, speed, spentCalories)
 		return result_string, nil
 	default:
-		return "неизвестный тип тренировки", err
+		return "", fmt.Errorf("неизвестный тип тренировки")
 	}
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps < 1 || weight == 0 || height == 0 || duration == 0 {
+	if steps < 1 || weight <= 0 || height <= 0 || duration <= 0 {
 		return 0, fmt.Errorf("Некорректные параметры")
 	}
 	meanSpeed := meanSpeed(steps, height, duration)
@@ -91,7 +95,7 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 }
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps < 1 || weight == 0 || height == 0 || duration <= 0 {
+	if steps < 1 || weight <= 0 || height <= 0 || duration <= 0 {
 		return 0, fmt.Errorf("Некорректные параметры")
 	}
 	meanSpeed := meanSpeed(steps, height, duration)
