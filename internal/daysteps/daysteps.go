@@ -34,6 +34,8 @@ func parsePackage(data string) (int, time.Duration, error) {
 		walkTime, err := time.ParseDuration(splitString[1])
 		if err != nil {
 			return 0, 0, errorConvtoTime
+		} else if walkTime <= 0 {
+			return 0, 0, fmt.Errorf("Не валдиные данные")
 		}
 		return stepsCount, walkTime, nil
 	}
@@ -50,6 +52,10 @@ func DayActionInfo(data string, weight, height float64) string {
 	}
 	distance := float64(stepsCount) * stepLength / mInKm
 	spentCalories, err := spentcalories.WalkingSpentCalories(stepsCount, weight, height, duration)
-	result_string := fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли  %.2f ккал.", stepsCount, distance, spentCalories)
+	if err != nil {
+		fmt.Println(err)
+		return ""
+	}
+	result_string := fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", stepsCount, distance, spentCalories)
 	return result_string
 }
